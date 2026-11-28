@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from eval import build_index, load_corpus, load_queries          # noqa: E402
+from eval import build_index, load_corpus, load_queries, drop_empty_gold  # noqa: E402
 from metrics import recall_at_k                                  # noqa: E402
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
@@ -119,7 +119,9 @@ def plot(res):
 
 def main():
     docs = load_corpus("data/corpus")
-    queries = load_queries("data/queries.jsonl")
+    queries, _skipped = drop_empty_gold(load_queries("data/queries.jsonl"))
+    if _skipped:
+        print(f"# 跳过 gold 为空的 {len(_skipped)} 条")
     res = measure(docs, queries)
     write_csv(res)
     plot(res)

@@ -5,7 +5,7 @@
   - qid 非空且全局唯一
   - query 非空、长度合理，且没有残留考卷腔（"选项"、"____"、"（X 分）"、"A." 等）
   - type 只能是 概念 / 计算 / 综合
-  - year 是 2009–2021 的整数
+  - year 是 2009–2024 的整数
   - gold 是列表，元素形如 {"doc": "...", "para": 0}（本阶段允许空列表）
   - 没有两条 query 完全相同
 
@@ -72,7 +72,7 @@ def check_line(obj: dict, lineno: int, errors: list[str]) -> None:
                 errors.append(f"第 {lineno} 行 query 残留{label}：{query}")
     if typ not in TYPES:
         errors.append(f"第 {lineno} 行 type 非法：{typ!r}（只能 概念/计算/综合）")
-    if not isinstance(year, int) or not (2009 <= year <= 2021):
+    if not isinstance(year, int) or not (2009 <= year <= 2024):
         errors.append(f"第 {lineno} 行 year 非法：{year!r}")
     if not isinstance(gold, list):
         errors.append(f"第 {lineno} 行 gold 不是列表")

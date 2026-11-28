@@ -1,4 +1,4 @@
-﻿"""单配置评测：切分 -> 建索引 -> 检索 -> 打分。
+"""单配置评测：切分 -> 建索引 -> 检索 -> 打分。
 
 用法：
     python3 src/eval.py --corpus data/corpus --queries data/queries.jsonl \
@@ -55,6 +55,12 @@ def build_index(docs, size, overlap):
     return chunks, BM25(texts)
 
 
+def drop_empty_gold(queries):
+    """去掉 gold 为空的 query（语料缺），返回 (保留的, 跳过的 qid 列表)。"""
+    kept = [q for q in queries if q.get("gold")]
+    return kept, [q["qid"] for q in queries if not q.get("gold")]
+
+
 def evaluate(docs, queries, size, overlap, k, warmup=3, repeat=5):
     chunks, index = build_index(docs, size, overlap)
     rows = []
@@ -104,6 +110,10 @@ def main():
 
     docs = load_corpus(args.corpus)
     queries = load_queries(args.queries)
+    queries, skipped = drop_empty_gold(queries)
+    if skipped:
+        # gold 为空的是"语料里确实没有答案"的题，算进平均会把语料缺口记到检索器头上
+        print(f"# 跳过 gold 为空（语料缺）的 {len(skipped)} 条：{' '.join(skipped)}")
     rows, s = evaluate(docs, queries, args.size, args.overlap, args.k)
 
     print(f"# 语料 {len(docs)} 篇 / {sum(len(t) for t in docs.values())} 字"

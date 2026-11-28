@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt                      # noqa: E402
 from matplotlib import font_manager                  # noqa: E402
 import numpy as np                                   # noqa: E402
 
-from eval import load_corpus, load_queries, build_index   # noqa: E402
+from eval import load_corpus, load_queries, build_index, drop_empty_gold  # noqa: E402
 from metrics import recall_at_k, mrr_at_k                  # noqa: E402
 
 SIZES = [128, 256, 512, 1024]
@@ -233,7 +233,9 @@ def main() -> int:
     os.makedirs(args.outdir, exist_ok=True)
 
     docs = load_corpus(args.corpus)
-    queries = load_queries(args.queries)
+    queries, _skipped = drop_empty_gold(load_queries(args.queries))
+    if _skipped:
+        print(f"# 跳过 gold 为空的 {len(_skipped)} 条\n")
     print(f"语料 {len(docs)} 篇 / {sum(len(t) for t in docs.values())} 字，query {len(queries)} 条\n")
 
     res = measure(docs, queries)

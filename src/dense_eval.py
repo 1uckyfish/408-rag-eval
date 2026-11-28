@@ -1,8 +1,8 @@
 """dense 单点评测：切分 -> 编码（带缓存）-> 余弦检索 -> 打分。
 
 用法（在项目根目录、激活 venv 后）：
-    .\.venv\Scripts\python.exe src\dense_eval.py --size 512 --overlap 0 --k 5 \
-        --out results\dense_512_0.csv
+    .\\.venv\\Scripts\\python.exe src\\dense_eval.py --size 512 --overlap 0 --k 5
+        --out results\\dense_512_0.csv
 
 与 eval.py 的唯一区别是检索器：BM25 换成 bge-small-zh-v1.5 的句向量余弦相似度。
 chunk 的 covered 判定、指标算法、CSV 列都与 eval.py 完全一致，保证可以直接对比。
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from chunker import paragraphs, chunk          # noqa: E402
 from metrics import recall_at_k, mrr_at_k, ndcg_at_k  # noqa: E402
-from eval import load_corpus, load_queries     # noqa: E402
+from eval import load_corpus, load_queries, drop_empty_gold     # noqa: E402
 
 DEFAULT_MODEL = "BAAI/bge-small-zh-v1.5"
 CACHE_DIR = os.path.join("data", "cache")
@@ -95,7 +95,9 @@ def main():
     from sentence_transformers import SentenceTransformer
 
     docs = load_corpus(args.corpus)
-    queries = load_queries(args.queries)
+    queries, _skipped = drop_empty_gold(load_queries(args.queries))
+    if _skipped:
+        print(f"# 跳过 gold 为空的 {len(_skipped)} 条")
     chunks = build_chunks(docs, args.size, args.overlap)
 
     t0 = time.perf_counter()

@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from eval import load_corpus, load_queries, evaluate   # noqa: E402
+from eval import load_corpus, load_queries, evaluate, drop_empty_gold   # noqa: E402
 
 
 def main():
@@ -26,7 +26,9 @@ def main():
     args = ap.parse_args()
 
     docs = load_corpus(args.corpus)
-    queries = load_queries(args.queries)
+    queries, _skipped = drop_empty_gold(load_queries(args.queries))
+    if _skipped:
+        print(f"# 跳过 gold 为空的 {len(_skipped)} 条")
     sizes = [int(x) for x in args.sizes.split(",")]
     overlaps = [int(x) for x in args.overlaps.split(",")]
 
