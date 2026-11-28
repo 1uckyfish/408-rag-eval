@@ -11,3 +11,6 @@ results/*.npz
 __pycache__/
 *.pyc
 .venv/
+
+# ¡Ÿ ±≤›∏Â
+_tmp_*
