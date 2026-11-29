@@ -27,7 +27,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from eval import build_index, load_corpus, load_queries  # noqa: E402
+from bm25 import tokenize                              # noqa: E402
+from eval import build_index, load_corpus, load_queries, paragraphs  # noqa: E402
 from metrics import mrr_at_k, ndcg_at_k, recall_at_k   # noqa: E402
 
 
@@ -50,6 +51,8 @@ def main():
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--topn", type=int, default=20, help="先召回多少条交给 cross-encoder")
     ap.add_argument("--model", default="BAAI/bge-reranker-base")
+    ap.add_argument("--unit", choices=["chunk", "para"], default="chunk",
+                    help="chunk=整块文本送重排；para=先按词重合挑块内最相关的一段，只送这段")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -61,6 +64,20 @@ def main():
     from sentence_transformers import CrossEncoder
     print(f"加载 reranker: {args.model}（首次运行会下载约 1GB）", flush=True)
     model = CrossEncoder(args.model, max_length=512)
+
+    # 段边界用于 --unit para：chunk 内可能横跨多段，只把最相关的那段喂给 cross-encoder
+    para_spans = {d: paragraphs(t) for d, t in docs.items()}
+
+    def best_para_text(ci, q_tokens):
+        c = chunks[ci]
+        best_hit, best_txt = -1, None
+        for s_, e_ in para_spans[c['doc']]:
+            if s_ < c['end'] and e_ > c['start']:
+                txt = docs[c['doc']][s_:e_]
+                hit = len(set(tokenize(txt)) & q_tokens)
+                if hit > best_hit:
+                    best_hit, best_txt = hit, txt
+        return best_txt or c['text']
 
     rows, base_ms, rr_ms = [], [], []
     for q in queries:
@@ -85,8 +102,14 @@ def main():
 
         base_sets = [chunks[ci]["covered"] & gold for ci in cands]
 
+        if args.unit == "para":
+            q_tokens = set(tokenize(text))
+            bodies = [best_para_text(ci, q_tokens) for ci in cands]
+        else:
+            bodies = [chunks[ci]["text"] for ci in cands]
+
         t0 = time.perf_counter()
-        scores = model.predict([(text, chunks[ci]["text"]) for ci in cands])
+        scores = model.predict([(text, b) for b in bodies])
         order = sorted(range(len(cands)), key=lambda i: -float(scores[i]))
         rr_ms.append((time.perf_counter() - t0) * 1000)
 

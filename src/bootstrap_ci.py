@@ -94,6 +94,10 @@ def main():
     if rr:
         per["bm25 512/0 (rerank 前)"] = {q: (v["base_r5"], 0.0) for q, v in rr.items()}
         per["rerank 512/0 top-20"] = {q: (v["rr_r5"], 0.0) for q, v in rr.items()}
+    rp = read_csv_cols(os.path.join(ROOT, "results", "rerank_512_0_top20_para.csv"),
+                       ["base_r5", "rr_r5"])
+    if rp:
+        per["rerank(段) 512/0 top-20"] = {q: (v["rr_r5"], 0.0) for q, v in rp.items()}
 
     # 只保留在所有配置里都出现的 qid，保证配对比较
     qids = sorted(set.intersection(*[set(v) for v in per.values()]))
@@ -119,7 +123,8 @@ def main():
 
     # 1) 每个配置的绝对区间
     for name in ["bm25 128/0", "bm25 256/0", "bm25 512/0", "bm25 512/64",
-                 "bm25 1024/0", "bm25 1024/64", "dense 512/0", "rerank 512/0 top-20"]:
+                 "bm25 1024/0", "bm25 1024/64", "dense 512/0",
+                 "rerank 512/0 top-20", "rerank(段) 512/0 top-20"]:
         if name not in vec:
             continue
         dist = sorted(boot_mean(name))
@@ -138,6 +143,7 @@ def main():
         ("bm25 512/0", "bm25 128/0", "512/0 对 128/0"),
         ("dense 512/0", "bm25 512/0", "dense 对 BM25（512/0）"),
         ("rerank 512/0 top-20", "bm25 512/0 (rerank 前)", "rerank 对不重排"),
+        ("rerank(段) 512/0 top-20", "bm25 512/0 (rerank 前)", "rerank(段) 对不重排"),
     ]
     for a, b, label in compares:
         if a not in vec or b not in vec:
