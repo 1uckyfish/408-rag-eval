@@ -117,7 +117,10 @@ def main():
     st.caption(f"语料 {len(docs)} 篇 / {sum(len(v) for v in paras.values())} 段　"
                f"→ {len(chunks)} chunks（size={size}, overlap={overlap}）")
 
-    query = st.text_input("问题", placeholder="例如：死锁的四个必要条件是什么",
+    # 支持 ?q=... 直接带问题打开（分享链接、截图都用得上）
+    default_q = (st.query_params.get("q") or "").strip()
+    query = st.text_input("问题", value=default_q,
+                          placeholder="例如：死锁的四个必要条件是什么",
                           label_visibility="collapsed")
 
     if not query.strip():

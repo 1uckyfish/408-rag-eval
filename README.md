@@ -49,8 +49,9 @@
 │   ├── 06-失败案例.md       7 条具体案例 + A/B/C 三类分布 + 消融实验
 │   ├── 07-本地环境.md       venv、torch、模型下载的踩坑记录
 │   ├── 08-真题收集.md       195 题真题怎么从 PDF 变成 exam.md
-│   └── 09-口径与细节笔记.md  滚动记录口径细节（将来合并进 05）
-├── src/                   26 个脚本 / 约 2 200 行（核心链零依赖）
+│   ├── 09-口径与细节笔记.md  滚动记录口径细节（将来合并进 05）
+│   └── 11-方法卡.md         一页 A4 方法卡（src/make_method_card.py 生成 PDF/PNG）
+├── src/                   31 个脚本 / 约 3 300 行（核心链零依赖）
 │   ├── chunker.py          切分（零依赖）
 │   ├── bm25.py             字符 bigram BM25（零依赖）
 │   ├── metrics.py          recall@k / MRR / nDCG（零依赖）
@@ -154,14 +155,18 @@ py -3 src\plot_figures.py
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-浏览器打开终端提示的 `http://localhost:8501`。页面上能选 size/overlap、调 k、输入问题，第一条结果按"引用式回答"展示（段落原文 + 出处 + 相关度），侧栏显示这组配置的 recall@5 / recall@1 / chunk 数。
+浏览器打开终端提示的 `http://localhost:8501`。页面上能选 size/overlap、调 k、输入问题，第一条结果按"引用式回答"展示（段落原文 + 出处 + 相关度），侧栏显示这组配置的 recall@5 / recall@1 / chunk 数。支持 `?q=...` 直接带问题打开，例如 `http://localhost:8501/?q=死锁的四个必要条件是什么`。
+
+![演示页](results/showcase/app.png)
+
+一页纸的方法卡（A4，面试/答辩时直接打印）：`results/showcase/method_card.pdf`（PNG 同名），源文本是 `docs/11-方法卡.md`，改完用 `py -3 src/make_method_card.py` 重新生成。
 
 它**只是把 `ask.py --cite` 的结果画成卡片**，不产生任何新结论；离线的、可复现的结论仍然只认 `results/` 里的 CSV 和 `docs/04`。
 
 ## 4. 范围与取舍
 
-只做能在一台笔记本上复现的最小闭环：8 组 chunk 网格、dense 单点对照、rerank 单点。
-标注一致性只做 20 条抽样，没做显著性检验——样本量撑不起 p 值，用"逐题差值 + 失败案例"代替。
+只做能在一台笔记本上复现的最小闭环：8 组 chunk 网格、dense 单点对照、rerank 单点（chunk 与段两档）。
+标注一致性只做 20 条抽样；显著性检验只用配对 bootstrap 报 recall@5 的区间，MRR/nDCG 没有做区间估计。
 
 ## 5. 风险与预案
 
