@@ -111,7 +111,7 @@ def main():
 
     st.title("408 检索评测台")
     st.caption("问一个操作系统问题，看它检索到哪一段。这是评测台的可视化外壳，"
-               "结论性数字见 docs/04 与 results/。")
+               "结论性数字见 docs/03 与 results/。")
 
     docs, paras, chunks, index = get_index(size, overlap)
     st.caption(f"语料 {len(docs)} 篇 / {sum(len(v) for v in paras.values())} 段　"

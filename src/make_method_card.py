@@ -1,4 +1,4 @@
-"""把 docs/11-方法卡.md 排成一页 A4，输出 PDF + PNG（300dpi）。
+"""把 docs/08-方法卡.md 排成一页 A4，输出 PDF + PNG（300dpi）。
 
 不依赖 pandoc / LibreOffice：只读 Markdown 的一级标题、二级标题和 "- " 列表，
 用 matplotlib 手动排版（中文字体 Microsoft YaHei）。
@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "docs", "11-方法卡.md")
+SRC = os.path.join(ROOT, "docs", "08-方法卡.md")
 OUT_DIR = os.path.join(ROOT, "results", "showcase")
 
 A4_W, A4_H = 8.27, 11.69          # 英寸

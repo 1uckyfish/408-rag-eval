@@ -20,7 +20,7 @@ def main():
     print(f"st          {'ok' if has('sentence_transformers') else 'MISSING'}")
 
     if not has("torch") or not has("sentence_transformers"):
-        print("\n=> 还差依赖。按 docs/07-本地环境.md 第 3 节安装。")
+        print("\n=> 还差依赖。按 docs/06-本地环境.md 第 3 节安装。")
         return
 
     import torch

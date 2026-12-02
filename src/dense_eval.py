@@ -87,7 +87,7 @@ def main():
     args = ap.parse_args()
 
     if importlib.util.find_spec("sentence_transformers") is None:
-        print("=> 缺 sentence-transformers。先按 docs/07-本地环境.md 第 3 节装依赖，"
+        print("=> 缺 sentence-transformers。先按 docs/06-本地环境.md 第 3 节装依赖，"
               "并用 .venv 里的 python 运行本脚本。")
         return 2
 

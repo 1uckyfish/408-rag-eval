@@ -74,7 +74,7 @@ def main():
     p5 = [float(para[q]["rr_r5"]) for q in qids] if para else []
 
     print(f"桶 B：{n} 条（基线 recall@5 = 1、recall@1 = 0）")
-    print("注：docs/06 里的桶 B 是 55 条（放宽到 r@5 ≥ 0.5，含 7 条 gold 多段只命中一部分的），"
+    print("注：docs/05 里的桶 B 是 55 条（放宽到 r@5 ≥ 0.5，含 7 条 gold 多段只命中一部分的），"
           "这里是严格口径 48 条。")
     print()
     print("| 配置 | 桶 B recall@1 | 升到第 1 的条数 | 掉出 top-5 的条数 | 桶 B recall@5 |")
